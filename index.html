@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You 💛</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #A3D2F2, #C4E0E5);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .card {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    max-width: 380px;
+  }
+
+  h1, h2 {
+    color: #1976D2;
+  }
+
+  p {
+    color: #555;
+    font-size: 14px;
+  }
+
+  button {
+    background: #A3D2F2;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    margin: 8px;
+    transition: 0.3s;
+  }
+
+  button:active {
+    transform: scale(0.95);
+  }
+
+  .selected {
+    outline: 3px solid #1976D2;
+    background: #D0E8F2;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 80px);
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  .card-item {
+    width: 80px;
+    height: 80px;
+    background: #1976D2;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: white;
+    cursor: pointer;
+  }
+
+  .flipped {
+    background: #A3D2F2;
+    color: black;
+  }
+
+  .message {
+    margin-top: 20px;
+    font-weight: bold;
+    color: #1976D2;
+  }
+
+  /* Envelope Styles */
+  .envelope-wrapper {
+    perspective: 1000px;
+    margin-top: 30px;
+  }
+
+  .envelope {
+    width: 240px;
+    height: 150px;
+    position: relative;
+    margin: auto;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 1s;
+    animation: bounce 1.5s infinite;
+  }
+
+  /* Bounce animation */
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* Glowing effect */
+  .envelope:hover {
+    box-shadow: 0 0 15px #63A4FF, 0 0 30px #63A4FF inset;
+  }
+
+  .envelope-body {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #1976D2;
+    border-radius: 10px;
+    bottom: 0;
+    z-index: 1;
+  }
+
+  .flap {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #63A4FF;
+    clip-path: polygon(0 0, 100% 0, 50% 60%);
+    transform-origin: top;
+    transition: transform 1s ease;
+    z-index: 3;
+  }
+
+  .letter {
+    position: absolute;
+    width: 90%;
+    height: 70%;
+    background: white;
+    border-radius: 10px;
+    top: 20px;
+    left: 5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    transform: translateY(60px);
+    opacity: 0; /* Hidden by default */
+    transition: transform 1s ease, opacity 1s ease;
+    z-index: 2;
+  }
+
+  .envelope.open .flap {
+    transform: rotateX(-180deg);
+  }
+
+  .envelope.open .letter {
+    transform: translateY(-10px);
+    opacity: 1; /* Reveal letter */
+  }
+
+</style>
+</head>
+<body>
+
+<div class="card" id="mainCard">
+  <h1>Hey handsome 💛</h1>
+  <p>I made this just for you</p>
+  <p style="font-size:12px;">play a short game to unlock your card</p>
+  <button onclick="startGame()">Start Game</button>
+</div>
+
+<script>
+function startGame() {
+  const icons = ['🍒','🌙','😛','🍒','🌙','😛']; // 3 pairs
+  let shuffled = icons.sort(() => 0.5 - Math.random());
+
+  document.getElementById("mainCard").innerHTML = `
+    <h2>Let's play a little game </h2>
+    <p style="font-size:12px;">Tap two cards to find the matching pairs!</p>
+    <div class="grid" id="grid"></div>
+    <div id="message" class="message"></div>
+  `;
+
+  const grid = document.getElementById("grid");
+  const message = document.getElementById("message");
+  let first = null;
+  let second = null;
+  let lock = false;
+  let matches = 0;
+
+  shuffled.forEach((icon) => {
+    const div = document.createElement("div");
+    div.classList.add("card-item");
+    div.dataset.icon = icon;
+    div.innerHTML = "?";
+
+    div.onclick = () => {
+      if (lock || div.classList.contains("flipped")) return;
+
+      div.innerHTML = icon;
+      div.classList.add("flipped");
+
+      if (!first) {
+        first = div;
+      } else {
+        second = div;
+        lock = true;
+
+        if (first.dataset.icon === second.dataset.icon) {
+          matches++;
+          first = null;
+          second = null;
+          lock = false;
+
+          if (matches === 3) { // 3 pairs
+            message.textContent = "Yay! You found all the pairs 💛";
+            setTimeout(questionStage, 800);
+          }
+        } else {
+          setTimeout(() => {
+            first.innerHTML = "?";
+            second.innerHTML = "?";
+            first.classList.remove("flipped");
+            second.classList.remove("flipped");
+            first = null;
+            second = null;
+            lock = false;
+          }, 800);
+        }
+      }
+    };
+
+    grid.appendChild(div);
+  });
+}
+
+function questionStage() {
+  document.getElementById("mainCard").innerHTML = `
+    <h2>One more thing 💙</h2>
+    <p style="font-size:12px;">Click the correct responses to open your letter</p>
+    <p style="font-size:12px;">Where are my beauty spots?</p>
+    <div>
+      <button onclick="correct(this)">My face</button>
+      <button onclick="wrong()">My leg</button>
+      <button onclick="correct(this)">My wrist</button>
+      <button onclick="correct(this)">My collar bone</button>
+      <button onclick="wrong()">My shoulder</button>
+    </div>
+  `;
+}
+
+let correctClicks = 0;
+
+function correct(btn) {
+  btn.classList.add("selected");
+  correctClicks++;
+  if (correctClicks >= 3) {
+    showFinal();
+  }
+}
+
+function wrong() {
+  alert("Hmm try again 💛");
+}
+
+function showFinal() {
+  document.getElementById("mainCard").innerHTML = `
+    <h1>Your Letter 😛</h1>
+    <p style="font-size:12px;">Ready to open it?</p>
+    <div class="envelope-wrapper">
+      <div class="envelope" id="envelope">
+        <div class="flap"></div>
+        <div class="envelope-body"></div>
+        <div class="letter">
+          <p style="font-weight:bold; color:#1976D2;">
+            Just wanted you to know… you’re dangerously charming and one of those rare people who make me smile. Don't ever change.You’re trouble also… but the kind I like 😝
+          </p>
+        </div>
+      </div>
+    </div>
+    <p>Tap the envelope 😌</p>
+  `;
+
+  const envelope = document.getElementById("envelope");
+  envelope.onclick = () => {
+    envelope.classList.toggle("open"); // toggle open/close
+  };
+}
+</script>
+
+</body>
+</html>
